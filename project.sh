@@ -77,4 +77,12 @@ docker compose run --rm spinner "sh aports/scripts/mkimage.sh --tag v${ALPINE_VE
 
 }
 
-$1
+case "$1" in
+    start|lint|clean)
+        "$1"
+        ;;
+    *)
+        echo "Usage: ./project.sh {start|lint|clean}"
+        exit 1
+        ;;
+esac
