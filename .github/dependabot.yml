@@ -1,0 +1,17 @@
+# Monthly pull requests that update the actions of the workflows. They are
+# pinned by commit, with the version in a comment that Dependabot updates too.
+# The runner is pinned to ubuntu-26.04 in the workflows, and the images of
+# CI and act by tag and digest, which Dependabot doesn't read: raise them by
+# hand, to the tags and digests of hub.docker.com/u/aljazmc.
+
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ["*"]
