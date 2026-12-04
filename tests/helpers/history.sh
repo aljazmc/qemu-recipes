@@ -20,10 +20,12 @@ history() {
 
 }
 
-# commit <date> <subject> [file...]: changes the files (lib/x.sh if none)
+# commit <date> <subject> [file...]: changes the files (lib/x.sh if none);
+# the date is at noon unless it has a time, e.g. "2026-12-04 00:01"
 commit() {
 
     local date=$1 subject=$2 file
+    [[ "$date" == *" "* ]] || date="$date 12:00"
     shift 2
     [ $# -gt 0 ] || set -- lib/x.sh
     for file in "$@"; do
@@ -31,7 +33,7 @@ commit() {
         echo "$subject" >> "$WORK/$file"
         git -C "$WORK" add "$file"
     done
-    GIT_AUTHOR_DATE="$date 12:00" GIT_COMMITTER_DATE="$date 12:00" \
+    GIT_AUTHOR_DATE="$date" GIT_COMMITTER_DATE="$date" \
         git -C "$WORK" commit -q -m "$subject"
 
 }

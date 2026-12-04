@@ -10,6 +10,10 @@ SINCE=${SINCE:-2026-12-04}
 
 cd "$(dirname "$0")/.." || exit 1
 revision=${1:-HEAD}
+# a day alone starts at midnight: git reads a date without a time as that
+# day at the time it runs
+since=$SINCE
+[[ "$since" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] && since="$since 00:00:00"
 
 missing=0
 checked=0
@@ -20,7 +24,7 @@ while IFS=$'\t' read -r commit subject; do
         echo "FAIL: ${commit:0:7} $subject: no test changed" >&2
         missing=$((missing + 1))
     fi
-done < <(git log --no-merges --since="$SINCE" --format='%H%x09%s' "$revision")
+done < <(git log --no-merges --since="$since" --format='%H%x09%s' "$revision")
 
 if [ "$missing" -gt 0 ]; then
     echo "FAILED: $missing of $checked fixes since $SINCE without a test" >&2
