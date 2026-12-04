@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# On GitHub every job runs on ubuntu-26.04, the coverage in
+# aljazmc/actions-debian; act runs them all in aljazmc/actions-debian, pinned
+# by tag and digest in .actrc. The actions are pinned by commit. Nothing here
+# needs QEMU or an ISO: tests/smoke-test.sh boots the images on a machine
+# with KVM.
+jobs:
+  shellcheck:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Run ShellCheck
+        run: ./project.sh lint
+
+  # the boot overlays of every profile, built offline, the profiles, the
+  # smoke test without QEMU, and project.sh
+  test:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bash tests/run.sh
+
+  # how much of aports/scripts and project.sh the tests run, with kcov, in the
+  # job summary; kcov follows bash only, so the generators run in it here
+  coverage:
+    runs-on: ubuntu-26.04
+    container:
+      image: ${{ github.actor != 'nektos/act' && 'aljazmc/actions-debian:13.8-20261130@sha256:36baeabb09810cd38130966c32c70a68b5c9de875d93a24db38bbf57cd44f650' || '' }}
+      options: --user root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install kcov
+        run: |
+          as_root=sudo
+          if [ "$(id -u)" -eq 0 ]; then as_root=; fi
+          ${as_root:+"$as_root"} apt-get update
+          ${as_root:+"$as_root"} apt-get install -y --no-install-recommends kcov
+      - run: OVERLAY_SH=bash .github/coverage.sh aports/scripts project.sh
+      - name: Keep the coverage report
+        if: ${{ !env.ACT }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: coverage/merged/
+
+  # every fix since 4 December 2026 changes a test, see .github/test_per_fix.sh
+  fixes:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - run: .github/test_per_fix.sh

@@ -34,3 +34,6 @@ aports/testing
 .ash_history
 
 iso/
+
+# the coverage report of .github/coverage.sh
+coverage/
