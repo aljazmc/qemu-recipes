@@ -1,6 +1,6 @@
 # qemu-recipes
 
-[![ShellCheck](https://github.com/aljazmc/qemu-recipes/actions/workflows/shellcheck.yml/badge.svg)](https://github.com/aljazmc/qemu-recipes/actions/workflows/shellcheck.yml)
+[![CI](https://github.com/aljazmc/qemu-recipes/actions/workflows/ci.yml/badge.svg)](https://github.com/aljazmc/qemu-recipes/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Alpine Linux 3.24](https://img.shields.io/badge/Alpine%20Linux-3.24-0d597f?logo=alpinelinux&logoColor=white)](https://alpinelinux.org/)
 [![QEMU](https://img.shields.io/badge/QEMU-KVM-ff6600?logo=qemu&logoColor=white)](https://www.qemu.org/)
@@ -123,6 +123,35 @@ The test uses host ports 18080–18084 and the multicast group
 `SMOKE_TIMEOUT` (seconds per check, default 300) and `SMOKE_KEEP=yes` (keep
 the work directory) are also available. A `laravel` image tested offline
 passes with its starter page.
+
+## Tests without QEMU
+
+```sh
+bash tests/run.sh                               # every test, in a minute, offline
+bash tests/run.sh tests/unit/overlay            # one folder of them
+OVERLAY_SH=bash .github/coverage.sh aports/scripts project.sh   # under kcov
+.github/test_per_fix.sh                         # every fix since 4 December 2026 has a test
+```
+
+The smoke test needs the ISOs and QEMU; these need neither, so CI runs them
+on every push and pull request. Each is a script of its own,
+`tests/unit/**/test_*.sh`:
+
+- `overlay/`: every profile's boot overlay, built by its
+  `genapkovl-<profile>.sh` on any Linux, offline, with `chown` and `wget`
+  stood in for (`tests/helpers/overlay.sh`): named after its hostname, every
+  service it ships enabled and valid shell, sshd and the monitoring agents
+  started, the build settings in `/etc/conf.d`, Joomla's password rule, and
+  the Grafana Zabbix plugin bundled only with the right SHA-256.
+- `profiles/`: every profile has its generator and its `mkimg` profile.
+- `smoke/`: the smoke test's answers to an unknown profile, no ISOs and no
+  QEMU, with QEMU stood in for.
+- `project/`: the usage of `project.sh`, and what `clean` keeps.
+- `github/`: the check of a test per fix.
+
+The generators run in `sh`, which is dash on Debian and close to Alpine's
+ash; `OVERLAY_SH=bash` runs them in bash, which kcov can follow, for the
+coverage that CI writes into its job summary.
 
 ## Lint
 
