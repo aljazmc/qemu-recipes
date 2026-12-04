@@ -30,8 +30,9 @@
 # Exit status is 0 only if every tested profile passes. On failure the work
 # directory (serial logs, shared directory, fetched pages) is kept for a look.
 
-# The checks are run by wait_for, which ShellCheck cannot see
-# shellcheck disable=SC2329
+# The checks are run by wait_for, which ShellCheck cannot see (SC2329 since
+# ShellCheck 0.11, SC2317 before)
+# shellcheck disable=SC2317,SC2329
 
 set -u
 

@@ -1,0 +1,2 @@
+-P ubuntu-26.04=aljazmc/actions-debian:13.8-20261130@sha256:36baeabb09810cd38130966c32c70a68b5c9de875d93a24db38bbf57cd44f650
+-W .github/workflows/shellcheck.yml

@@ -1,7 +1,8 @@
 #!/bin/sh
 
 ALPINE_VERSION=3.24
-SHELLCHECK_VERSION=v0.11.0
+# ShellCheck, when it isn't on the PATH: the one of this image
+ACTIONS_IMAGE=aljazmc/actions-debian:13.8-20261130@sha256:36baeabb09810cd38130966c32c70a68b5c9de875d93a24db38bbf57cd44f650
 
 clean() {
 
@@ -49,10 +50,16 @@ rm -rf .abuild alpine.qcow2 .ash_history iso
 
 lint() {
 
-## shellcheck the project's own scripts (not the rest of aports)
+## shellcheck the project's own scripts (not the rest of aports), with the
+## ShellCheck on the PATH or else the one of aljazmc/actions-debian
 
-git ls-files -z project.sh '*.sh' \
-    | xargs -0 docker run --rm -v "$PWD:/mnt" -w /mnt "koalaman/shellcheck:${SHELLCHECK_VERSION}"
+if command -v shellcheck > /dev/null; then
+    git ls-files -z project.sh '*.sh' | xargs -0 shellcheck
+else
+    git ls-files -z project.sh '*.sh' \
+        | xargs -0 docker run --rm -v "$PWD:/mnt" -w /mnt \
+            --entrypoint shellcheck "$ACTIONS_IMAGE"
+fi
 
 }
 

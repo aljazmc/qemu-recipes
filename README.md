@@ -130,9 +130,11 @@ passes with its starter page.
 ./project.sh lint
 ```
 
-Runs [ShellCheck](https://www.shellcheck.net) (in the `koalaman/shellcheck`
-container) on the project's own scripts, with the settings in `.shellcheckrc`.
-CI runs the same command on every push to `main` and every pull request.
+Runs [ShellCheck](https://www.shellcheck.net) on the project's own scripts, with
+the settings in `.shellcheckrc`: the one on the `PATH`, or else the one of the
+`aljazmc/actions-debian` container. CI runs the same command on every push to
+`main` and every pull request, on `ubuntu-26.04`; `gh act` runs it on localhost
+in `aljazmc/actions-debian` (see `.actrc`).
 
 ## Run
 
