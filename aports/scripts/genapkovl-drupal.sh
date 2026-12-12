@@ -3,7 +3,7 @@
 # Installed by mkimg.drupal.sh via apkovl
 #
 # The resulting VM boots straight into a working, already installed Drupal
-# site (Apache + PHP 8.4 + MariaDB). Nothing has to be installed or configured
+# site (Apache + PHP 8.5 + MariaDB). Nothing has to be installed or configured
 # inside the guest.
 #
 # Host <-> guest sharing of the webroot (/var/www/html) is done with virtio-9p.
@@ -21,8 +21,8 @@
 #
 # - An empty shared directory is populated with Drupal core on first boot and
 #   the site is installed (profile DRUPAL_PROFILE). A directory that already
-#   holds a Drupal site is served as it is: the tarball layout (core/ at the
-#   top) or a Composer project (drupal/recommended-project, docroot web/).
+#   holds a Drupal site is served as it is: core/ at the top (tarballs up to
+#   Drupal 11) or in web/ (Drupal 12, drupal/recommended-project).
 # - The installer runs whenever the database is empty and settings.php is the
 #   one written here, so without a database disk the site is reinstalled on
 #   every boot. A settings.php of your own is never touched.
@@ -54,7 +54,8 @@ HOSTNAME="${1:-drupal}"
 : "${DRUPAL_PROFILE:=standard}"
 : "${DRUPAL_VERSION:=latest}"
 
-PHP=php84
+# Drupal 12 needs PHP 8.5 or newer
+PHP=php85
 
 cleanup() { rm -rf "$tmp"; }
 tmp="$(mktemp -d)"
@@ -113,7 +114,6 @@ $PHP-gd
 $PHP-iconv
 $PHP-intl
 $PHP-mbstring
-$PHP-opcache
 $PHP-openssl
 $PHP-pdo
 $PHP-pdo_mysql
@@ -298,8 +298,8 @@ prepare_db_storage() {
 	fi
 }
 
-# The directory with Drupal's index.php: the share itself (tarball layout)
-# or web/ (Composer project).
+# The directory with Drupal's index.php: the share itself (tarball layout
+# up to Drupal 11) or web/ (Composer project, tarball since Drupal 12).
 find_docroot() {
 	if [ -f "$WEBROOT"/web/core/lib/Drupal.php ]; then
 		echo "$WEBROOT"/web
@@ -365,13 +365,16 @@ copy_tree() {
 	)
 }
 
+has_drupal() {
+	[ -f "$(find_docroot)"/core/lib/Drupal.php ]
+}
+
 populate_webroot() {
 	local owner docroot src=/usr/share/drupal/drupal.tar.gz tmp
 
 	owner=$(cat /run/drupal-owner)
 
-	if [ ! -f "$WEBROOT"/core/lib/Drupal.php ] \
-			&& [ ! -f "$WEBROOT"/web/core/lib/Drupal.php ]; then
+	if ! has_drupal; then
 		if [ -n "$(ls -A "$WEBROOT" 2>/dev/null)" ]; then
 			ewarn "$WEBROOT holds no Drupal site, serving it as it is"
 			return 0
@@ -386,10 +389,10 @@ populate_webroot() {
 		mkdir "$tmp"/drupal \
 			&& tar -xzf "$src" -C "$tmp"/drupal --strip-components=1 \
 			&& copy_tree "$tmp"/drupal "$WEBROOT"
-		[ -f "$WEBROOT"/core/lib/Drupal.php ]
+		has_drupal
 		eend $? "could not install Drupal core files"
 		rm -rf "$tmp"
-		[ -f "$WEBROOT"/core/lib/Drupal.php ] || return 1
+		has_drupal || return 1
 	fi
 
 	docroot=$(find_docroot)

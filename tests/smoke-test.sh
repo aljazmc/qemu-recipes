@@ -221,6 +221,23 @@ django_login() {
 	[ "$code" = "302 http://127.0.0.1:$1/admin/" ]
 }
 
+# drupal_front PORT USER PASSWORD: the Drupal login works (needs the database
+# and the admin user), and the front page renders for that user: since Drupal
+# 12 the standard profile's is /admin/welcome, denied to anonymous visitors
+drupal_front() {
+	local jar="$WORK/cookies" id code
+	rm -f "$jar"
+	id=$(curl -s --max-time 10 "http://127.0.0.1:$1/user/login" \
+		| sed -n 's/.*name="form_build_id" value="\([^"]*\)".*/\1/p' | head -n 1)
+	[ -n "$id" ] || return 1
+	code=$(curl -s -o /dev/null -w '%{http_code}' -c "$jar" --max-time 30 \
+		--data-urlencode "name=$2" --data-urlencode "pass=$3" \
+		--data-urlencode "form_build_id=$id" -d form_id=user_login_form -d 'op=Log in' \
+		"http://127.0.0.1:$1/user/login") || return 1
+	[ "$code" = 303 ] || return 1
+	page "$1" / '<title>[^<]*Drupal Dev' -b "$jar"
+}
+
 # zabbix_agent_up PORT HOST: Zabbix has HOST, and its agent is available
 zabbix_agent_up() {
 	local api="http://127.0.0.1:$1/api_jsonrpc.php" token out
@@ -300,10 +317,10 @@ test_profile() {
 				django_login "$HTTP_PORT" admin admin || ok=1
 			;;
 		drupal)
-			wait_for "Drupal front page renders (database works)" \
-				page "$HTTP_PORT" / '<title>[^<]*Drupal Dev' || ok=1
 			wait_for "Drupal login page (clean URLs)" \
 				page "$HTTP_PORT" /user/login 'id="edit-name"' || ok=1
+			wait_for "admin login works, front page renders (database, admin user)" \
+				drupal_front "$HTTP_PORT" admin admin || ok=1
 			;;
 		grafana)
 			wait_for "Grafana is up" page "$HTTP_PORT" /api/health '"database": *"ok"' || ok=1

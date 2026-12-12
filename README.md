@@ -56,7 +56,7 @@ The `prometheus`, `zabbix` and `grafana` VMs find the other VMs on a shared
 | Profile     | What boots                                    | Shared host dir is | Open on the host                          |
 |-------------|-----------------------------------------------|--------------------|-------------------------------------------|
 | `django`    | Django 5.2 (runserver), PostgreSQL 19         | `/var/www/html`    | <http://localhost:8080>                   |
-| `drupal`    | Apache, PHP 8.4, MariaDB, installed Drupal    | `/var/www/html`    | <http://localhost:8080>                   |
+| `drupal`    | Apache, PHP 8.5, MariaDB, installed Drupal    | `/var/www/html`    | <http://localhost:8080>                   |
 | `grafana`   | Grafana, every prometheus/zabbix VM found as a data source | `/srv/grafana` | <http://localhost:3000> |
 | `joomla`    | Apache, PHP 8.4, MariaDB, installed Joomla    | `/var/www/html`    | <http://localhost:8080>                   |
 | `lamp`      | Apache, PHP 8.4, MariaDB                      | `/var/www/html`    | <http://localhost:8080>                   |
@@ -224,10 +224,12 @@ qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.25-drupal-x86
   boot, and the site is installed (standard profile). Drupal is bundled in
   the image, so the first boot works offline.
 - The site is installed already: log in at `/user/login` as `admin` /
-  `admin`.
-- A directory that already holds a Drupal site is served as it is: the
-  tarball layout, or a Composer project (`drupal/recommended-project`)
-  served from `web/`. Any other non-empty directory is served unchanged.
+  `admin`. Until you do, the front page says "Access denied": Drupal 12's
+  standard profile starts at `/admin/welcome`.
+- A directory that already holds a Drupal site is served as it is, with
+  `core/` at the top (tarballs up to Drupal 11) or in `web/` (Drupal 12 and
+  `drupal/recommended-project`). Any other non-empty directory is served
+  unchanged.
 - The installer runs again whenever the database is empty, but only if
   `settings.php` is the one the VM wrote (it has a `qemu-recipes: managed`
   line). Without a database disk, that means a fresh site on every boot.
