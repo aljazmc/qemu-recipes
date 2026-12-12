@@ -3,7 +3,7 @@
 # Installed by mkimg.zabbix.sh via apkovl
 #
 # The resulting VM boots straight into Zabbix 8.0 (server, web frontend on
-# nginx + PHP 8.3, PostgreSQL 18) and Grafana with the Zabbix plugin, and
+# nginx + PHP 8.5, PostgreSQL 18) and Grafana with the Zabbix plugin, and
 # monitors every VM from this repository it finds on the monitoring network
 # (see monitoring-agent.sh): each one becomes a Zabbix host (group
 # "qemu-recipes VMs", template "Linux by Zabbix agent", tag profile=...) that
@@ -44,7 +44,9 @@ HOSTNAME="${1:-zabbix}"
 
 : "${ZABBIX_ADMIN_PASSWORD:=zabbix}"
 
-PHP=php83
+# zabbix-webif depends on PHP 8.3, which stays unused: Zabbix 8.0 runs on PHP
+# 8.2 to 8.5, with the extensions below
+PHP=php85
 # the newest PostgreSQL that Zabbix 8.0 supports
 PG=postgresql18
 
@@ -94,8 +96,22 @@ nginx-openrc
 openssh
 openssh-server-common-openrc
 $PHP
+$PHP-bcmath
+$PHP-ctype
+$PHP-curl
+$PHP-fileinfo
 $PHP-fpm
+$PHP-gd
+$PHP-gettext
+$PHP-iconv
+$PHP-mbstring
+$PHP-openssl
 $PHP-pgsql
+$PHP-session
+$PHP-simplexml
+$PHP-sockets
+$PHP-xmlreader
+$PHP-xmlwriter
 $PG
 $PG-client
 $PG-openrc
@@ -350,7 +366,7 @@ description="Create the Zabbix database on first boot"
 
 depend() {
 	need postgresql zabbix-prep
-	before zabbix-server php-fpm83 nginx
+	before zabbix-server php-fpm85 nginx
 }
 
 . /etc/conf.d/zabbix-dev
@@ -400,7 +416,7 @@ respawn_delay=5
 respawn_max=0
 
 depend() {
-	need zabbix-server avahi-daemon nginx php-fpm83
+	need zabbix-server avahi-daemon nginx php-fpm85
 }
 EOF
 
@@ -540,7 +556,7 @@ for svc in hwclock modules sysctl hostname bootmisc syslog; do
 	rc_add "$svc" boot
 done
 for svc in networking sshd zabbix-prep postgresql zabbix-init zabbix-server \
-		php-fpm83 nginx zabbix-discover; do
+		php-fpm85 nginx zabbix-discover; do
 	rc_add "$svc" default
 done
 for svc in mount-ro killprocs savecache; do

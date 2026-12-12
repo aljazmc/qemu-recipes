@@ -20,9 +20,23 @@ profile_zabbix() {
         nginx-openrc
         openssh
         openssh-server-common-openrc
-        php83
-        php83-fpm
-        php83-pgsql
+        php85
+        php85-bcmath
+        php85-ctype
+        php85-curl
+        php85-fileinfo
+        php85-fpm
+        php85-gd
+        php85-gettext
+        php85-iconv
+        php85-mbstring
+        php85-openssl
+        php85-pgsql
+        php85-session
+        php85-simplexml
+        php85-sockets
+        php85-xmlreader
+        php85-xmlwriter
         postgresql18
         postgresql18-client
         postgresql18-openrc
