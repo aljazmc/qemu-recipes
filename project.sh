@@ -1,6 +1,6 @@
 #!/bin/sh
 
-ALPINE_VERSION=3.24
+ALPINE_VERSION=3.25
 # ShellCheck, when it isn't on the PATH: the one of this image
 ACTIONS_IMAGE=aljazmc/actions-debian:13.8-20261130@sha256:36baeabb09810cd38130966c32c70a68b5c9de875d93a24db38bbf57cd44f650
 

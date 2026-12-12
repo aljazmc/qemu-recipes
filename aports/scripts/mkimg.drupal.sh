@@ -57,6 +57,6 @@ profile_drupal() {
         zabbix-agent2-openrc
     "
     apkovl="aports/scripts/genapkovl-drupal.sh"
-    # alpine-<release>-<profile>-<arch>.iso, e.g. alpine-v3.24-drupal-x86_64.iso
+    # alpine-<release>-<profile>-<arch>.iso, e.g. alpine-v3.25-drupal-x86_64.iso
     output_filename="alpine-${RELEASE}-${PROFILE}-${ARCH}.${image_ext}"
 }

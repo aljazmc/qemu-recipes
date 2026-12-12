@@ -8,7 +8,7 @@ profile_django() {
     # root tmpfs (diskless): up to 75% of RAM instead of 50%, the packages live there
     kernel_cmdline="$kernel_cmdline rootflags=size=75%"
     title="Django"
-    desc="Self-hosted Django development server (Django 5.2, PostgreSQL 18)"
+    desc="Self-hosted Django development server (Django 5.2, PostgreSQL 19)"
     profile_abbrev="django"
     hostname="django"
     apks="$apks
@@ -16,9 +16,9 @@ profile_django() {
         e2fsprogs
         openssh
         openssh-server-common-openrc
-        postgresql18
-        postgresql18-client
-        postgresql18-openrc
+        postgresql19
+        postgresql19-client
+        postgresql19-openrc
         postgresql-common
         postgresql-common-openrc
         py3-django
@@ -36,6 +36,6 @@ profile_django() {
         zabbix-agent2-openrc
     "
     apkovl="aports/scripts/genapkovl-django.sh"
-    # alpine-<release>-<profile>-<arch>.iso, e.g. alpine-v3.24-django-x86_64.iso
+    # alpine-<release>-<profile>-<arch>.iso, e.g. alpine-v3.25-django-x86_64.iso
     output_filename="alpine-${RELEASE}-${PROFILE}-${ARCH}.${image_ext}"
 }

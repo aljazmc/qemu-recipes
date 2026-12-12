@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/aljazmc/qemu-recipes/actions/workflows/ci.yml/badge.svg)](https://github.com/aljazmc/qemu-recipes/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Alpine Linux 3.24](https://img.shields.io/badge/Alpine%20Linux-3.24-0d597f?logo=alpinelinux&logoColor=white)](https://alpinelinux.org/)
+[![Alpine Linux 3.25](https://img.shields.io/badge/Alpine%20Linux-3.25-0d597f?logo=alpinelinux&logoColor=white)](https://alpinelinux.org/)
 [![QEMU](https://img.shields.io/badge/QEMU-KVM-ff6600?logo=qemu&logoColor=white)](https://www.qemu.org/)
 [![Profiles](https://img.shields.io/badge/profiles-11-0a7bbb)](#profiles)
 [![Docker](https://img.shields.io/badge/built%20in-aljazmc%2Fimage--spinner-2496ed?logo=docker&logoColor=white)](https://hub.docker.com/r/aljazmc/image-spinner)
@@ -46,7 +46,7 @@ profiles and [Run](#run) to boot it.
 
 ## Profiles
 
-Ready-to-boot Alpine Linux (3.24 stable, x86_64) ISO images for QEMU development VMs.
+Ready-to-boot Alpine Linux (3.25 stable, x86_64) ISO images for QEMU development VMs.
 Each image starts its stack on boot with no installation or configuration
 inside the guest, and shares a host directory with the VM over virtio-9p, so
 you can edit files on the host and see the result in the VM right away.
@@ -55,13 +55,13 @@ The `prometheus`, `zabbix` and `grafana` VMs find the other VMs on a shared
 
 | Profile     | What boots                                    | Shared host dir is | Open on the host                          |
 |-------------|-----------------------------------------------|--------------------|-------------------------------------------|
-| `django`    | Django 5.2 (runserver), PostgreSQL 18         | `/var/www/html`    | <http://localhost:8080>                   |
+| `django`    | Django 5.2 (runserver), PostgreSQL 19         | `/var/www/html`    | <http://localhost:8080>                   |
 | `drupal`    | Apache, PHP 8.4, MariaDB, installed Drupal    | `/var/www/html`    | <http://localhost:8080>                   |
 | `grafana`   | Grafana, every prometheus/zabbix VM found as a data source | `/srv/grafana` | <http://localhost:3000> |
 | `joomla`    | Apache, PHP 8.4, MariaDB, installed Joomla    | `/var/www/html`    | <http://localhost:8080>                   |
 | `lamp`      | Apache, PHP 8.4, MariaDB                      | `/var/www/html`    | <http://localhost:8080>                   |
 | `laravel`   | lighttpd, PHP 8.5 (FPM), MariaDB, Composer    | `/var/www/html`    | <http://localhost:8080>                   |
-| `node`      | Node.js 24, PostgreSQL 18                     | `/var/www/html`    | <http://localhost:8080>                   |
+| `node`      | Node.js 26, PostgreSQL 19                     | `/var/www/html`    | <http://localhost:8080>                   |
 | `prometheus` | Prometheus scraping every VM found, Grafana | `/srv/prometheus` | <http://localhost:3000> (Grafana), <http://localhost:9090> |
 | `wordpress` | Apache, PHP 8.4, MariaDB, installed WordPress | `/var/www/html`    | <http://localhost:8080>                   |
 | `x11`       | X11 desktop (openbox) over VNC / noVNC        | `/home/alpine`     | <http://localhost:6080/vnc.html?autoconnect=1&resize=remote> or `vncviewer localhost:5900` |
@@ -91,13 +91,13 @@ This clones `aports` on first run and builds the profile named in the
 another profile, run the same command with a different `--profile`:
 
 ```sh
-docker compose run --rm spinner "sh aports/scripts/mkimage.sh --tag v3.24 --outdir iso --arch x86_64 \
-  --repository https://dl-cdn.alpinelinux.org/alpine/v3.24/main \
-  --repository https://dl-cdn.alpinelinux.org/alpine/v3.24/community \
+docker compose run --rm spinner "sh aports/scripts/mkimage.sh --tag v3.25 --outdir iso --arch x86_64 \
+  --repository https://dl-cdn.alpinelinux.org/alpine/v3.25/main \
+  --repository https://dl-cdn.alpinelinux.org/alpine/v3.25/community \
   --profile wordpress"
 ```
 
-The result is `iso/alpine-v3.24-<profile>-x86_64.iso`.
+The result is `iso/alpine-v3.25-<profile>-x86_64.iso`.
 
 ## Smoke test
 
@@ -185,7 +185,7 @@ port 2222. Keep the shared directories **outside** this repository (see
 ```sh
 mkdir -p ~/django-dev
 qemu-img create -f qcow2 ~/django-db.qcow2 4G           # optional: keeps the database
-qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.24-django-x86_64.iso \
+qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.25-django-x86_64.iso \
   -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:8080-:8000,hostfwd=tcp:127.0.0.1:2222-:22 \
   -nic socket,model=virtio-net-pci,mcast=230.0.0.1:1234,localaddr=127.0.0.1 \
   -virtfs local,path="$HOME/django-dev",mount_tag=www,security_model=none,id=www \
@@ -213,7 +213,7 @@ qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.24-django-x86
 ```sh
 mkdir -p ~/drupal-dev
 qemu-img create -f qcow2 ~/drupal-db.qcow2 4G           # optional: keeps the database
-qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.24-drupal-x86_64.iso \
+qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.25-drupal-x86_64.iso \
   -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:8080-:80,hostfwd=tcp:127.0.0.1:2222-:22 \
   -nic socket,model=virtio-net-pci,mcast=230.0.0.1:1234,localaddr=127.0.0.1 \
   -virtfs local,path="$HOME/drupal-dev",mount_tag=drupal,security_model=none,id=drupal \
@@ -240,7 +240,7 @@ qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.24-drupal-x86
 ```sh
 mkdir -p ~/grafana-dev
 qemu-img create -f qcow2 ~/grafana-data.qcow2 2G        # optional: keeps the data
-qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.24-grafana-x86_64.iso \
+qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.25-grafana-x86_64.iso \
   -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:3000-:3000,hostfwd=tcp:127.0.0.1:2222-:22 \
   -nic socket,model=virtio-net-pci,mcast=230.0.0.1:1234,localaddr=127.0.0.1 \
   -virtfs local,path="$HOME/grafana-dev",mount_tag=grafana,security_model=none,id=grafana \
@@ -264,7 +264,7 @@ qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.24-grafana-x8
 ```sh
 mkdir -p ~/joomla-dev
 qemu-img create -f qcow2 ~/joomla-db.qcow2 4G           # optional: keeps the database
-qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.24-joomla-x86_64.iso \
+qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.25-joomla-x86_64.iso \
   -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:8080-:80,hostfwd=tcp:127.0.0.1:2222-:22 \
   -nic socket,model=virtio-net-pci,mcast=230.0.0.1:1234,localaddr=127.0.0.1 \
   -virtfs local,path="$HOME/joomla-dev",mount_tag=joomla,security_model=none,id=joomla \
@@ -288,7 +288,7 @@ qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.24-joomla-x86
 ```sh
 mkdir -p ~/lamp-dev
 qemu-img create -f qcow2 ~/lamp-db.qcow2 4G             # optional: keeps the database
-qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.24-lamp-x86_64.iso \
+qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.25-lamp-x86_64.iso \
   -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:8080-:80,hostfwd=tcp:127.0.0.1:2222-:22 \
   -nic socket,model=virtio-net-pci,mcast=230.0.0.1:1234,localaddr=127.0.0.1 \
   -virtfs local,path="$HOME/lamp-dev",mount_tag=www,security_model=none,id=www \
@@ -309,7 +309,7 @@ the Laravel scheduler and a queue worker. 1 GB of RAM is enough.
 ```sh
 mkdir -p ~/laravel-dev
 qemu-img create -f qcow2 ~/laravel-db.qcow2 4G             # optional: keeps the database
-qemu-system-x86_64 -enable-kvm -m 1024 -smp 2 -cdrom iso/alpine-v3.24-laravel-x86_64.iso \
+qemu-system-x86_64 -enable-kvm -m 1024 -smp 2 -cdrom iso/alpine-v3.25-laravel-x86_64.iso \
   -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:8080-:80,hostfwd=tcp:127.0.0.1:3307-:3306,hostfwd=tcp:127.0.0.1:2222-:22 \
   -nic socket,model=virtio-net-pci,mcast=230.0.0.1:1234,localaddr=127.0.0.1 \
   -virtfs local,path="$HOME/laravel-dev",mount_tag=www,security_model=none,id=www \
@@ -344,7 +344,7 @@ qemu-system-x86_64 -enable-kvm -m 1024 -smp 2 -cdrom iso/alpine-v3.24-laravel-x8
 ```sh
 mkdir -p ~/node-dev
 qemu-img create -f qcow2 ~/node-db.qcow2 4G             # optional: keeps the database
-qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.24-node-x86_64.iso \
+qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.25-node-x86_64.iso \
   -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:8080-:3000,hostfwd=tcp:127.0.0.1:2222-:22 \
   -nic socket,model=virtio-net-pci,mcast=230.0.0.1:1234,localaddr=127.0.0.1 \
   -virtfs local,path="$HOME/node-dev",mount_tag=www,security_model=none,id=www \
@@ -374,7 +374,7 @@ qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.24-node-x86_6
 ```sh
 mkdir -p ~/prometheus-dev
 qemu-img create -f qcow2 ~/prometheus-data.qcow2 4G     # optional: keeps the data
-qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.24-prometheus-x86_64.iso \
+qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.25-prometheus-x86_64.iso \
   -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:3000-:3000,hostfwd=tcp:127.0.0.1:9090-:9090,hostfwd=tcp:127.0.0.1:2222-:22 \
   -nic socket,model=virtio-net-pci,mcast=230.0.0.1:1234,localaddr=127.0.0.1 \
   -virtfs local,path="$HOME/prometheus-dev",mount_tag=prometheus,security_model=none,id=prometheus \
@@ -398,7 +398,7 @@ qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.24-prometheus
 ```sh
 mkdir -p ~/wordpress-dev
 qemu-img create -f qcow2 ~/wordpress-db.qcow2 4G        # optional: keeps the database
-qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.24-wordpress-x86_64.iso \
+qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.25-wordpress-x86_64.iso \
   -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:8080-:80,hostfwd=tcp:127.0.0.1:2222-:22 \
   -nic socket,model=virtio-net-pci,mcast=230.0.0.1:1234,localaddr=127.0.0.1 \
   -virtfs local,path="$HOME/wordpress-dev",mount_tag=wordpress,security_model=none,id=wordpress \
@@ -416,7 +416,7 @@ qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.24-wordpress-
 
 ```sh
 mkdir -p ~/x11-home
-qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.24-x11-x86_64.iso \
+qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.25-x11-x86_64.iso \
   -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:5900-:5900,hostfwd=tcp:127.0.0.1:6080-:6080,hostfwd=tcp:127.0.0.1:2222-:22 \
   -nic socket,model=virtio-net-pci,mcast=230.0.0.1:1234,localaddr=127.0.0.1 \
   -virtfs local,path="$HOME/x11-home",mount_tag=home,security_model=none,id=home
@@ -437,14 +437,14 @@ qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.24-x11-x86_64
 ```sh
 mkdir -p ~/zabbix-dev
 qemu-img create -f qcow2 ~/zabbix-data.qcow2 8G         # optional: keeps the data
-qemu-system-x86_64 -enable-kvm -m 3072 -smp 2 -cdrom iso/alpine-v3.24-zabbix-x86_64.iso \
+qemu-system-x86_64 -enable-kvm -m 3072 -smp 2 -cdrom iso/alpine-v3.25-zabbix-x86_64.iso \
   -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:8080-:80,hostfwd=tcp:127.0.0.1:3000-:3000,hostfwd=tcp:127.0.0.1:2222-:22 \
   -nic socket,model=virtio-net-pci,mcast=230.0.0.1:1234,localaddr=127.0.0.1 \
   -virtfs local,path="$HOME/zabbix-dev",mount_tag=zabbix,security_model=none,id=zabbix \
   -drive file="$HOME/zabbix-data.qcow2",if=virtio,format=qcow2
 ```
 
-- Zabbix 7.4 (server and frontend, on PostgreSQL 18). Log in as `Admin` /
+- Zabbix 8.0 (server and frontend, on PostgreSQL 18). Log in as `Admin` /
   `zabbix`. On first boot the database is created, which takes about a
   minute.
 - Every VM on the monitoring network becomes a host within about 30 seconds
@@ -495,6 +495,12 @@ that line a VM works as before, it just can't be monitored by the others.
   database (for the monitoring profiles: the collected data and Grafana)
   from then on. Without it the database lives in RAM. Either way, anything
   kept in RAM is lost on poweroff.
+- **PostgreSQL upgrades.** The `django` and `node` images moved from
+  PostgreSQL 18 to 19 with Alpine 3.25. A database disk from an older image
+  still holds its data in `18/data`, but the new image doesn't read it and
+  starts with an empty database: dump it with `pg_dump` in the old image
+  first, then restore it in the new one. `zabbix` stays on PostgreSQL 18, the
+  newest that Zabbix 8.0 supports.
 - **SSH.** Put your public key into `~/.ssh/authorized_keys` of the x11 shared
   home to log in with `ssh -p 2222 alpine@localhost`. The other profiles have
   no password or key for root, so use the QEMU console there.
@@ -506,9 +512,9 @@ placed before the service name:
 
 ```sh
 docker compose run --rm -e LARAVEL_CREATE=no -e DB_PASSWORD=secret spinner \
-  "sh aports/scripts/mkimage.sh --tag v3.24 --outdir iso --arch x86_64 \
-  --repository https://dl-cdn.alpinelinux.org/alpine/v3.24/main \
-  --repository https://dl-cdn.alpinelinux.org/alpine/v3.24/community \
+  "sh aports/scripts/mkimage.sh --tag v3.25 --outdir iso --arch x86_64 \
+  --repository https://dl-cdn.alpinelinux.org/alpine/v3.25/main \
+  --repository https://dl-cdn.alpinelinux.org/alpine/v3.25/community \
   --profile laravel"
 ```
 

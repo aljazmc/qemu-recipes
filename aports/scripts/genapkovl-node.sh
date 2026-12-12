@@ -3,7 +3,7 @@
 # Installed by mkimg.node.sh via apkovl
 #
 # The resulting VM boots straight into a running Node.js app backed by
-# PostgreSQL 18 with a ready-to-use database. Nothing has to be installed or
+# PostgreSQL 19 with a ready-to-use database. Nothing has to be installed or
 # configured inside the guest.
 #
 # Host <-> guest sharing of the app root (/var/www/html) is done with
@@ -12,7 +12,7 @@
 #   mkdir -p ~/node-dev
 #   qemu-img create -f qcow2 ~/node-db.qcow2 4G     # optional, keeps the DB
 #   qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 \
-#       -cdrom iso/alpine-v3.24-node-x86_64.iso \
+#       -cdrom iso/alpine-v3.25-node-x86_64.iso \
 #       -nic user,model=virtio-net-pci,hostfwd=tcp::8080-:3000,hostfwd=tcp::2222-:22 \
 #       -virtfs local,path="$HOME/node-dev",mount_tag=www,security_model=none,id=www \
 #       -drive file="$HOME/node-db.qcow2",if=virtio,format=qcow2
@@ -58,7 +58,7 @@ HOSTNAME="${1:-node}"
 : "${APP_PORT:=3000}"
 : "${POSTGRES_JS_VERSION:=latest}"
 
-PG=postgresql18
+PG=postgresql19
 
 cleanup() { rm -rf "$tmp"; }
 tmp="$(mktemp -d)"
@@ -149,8 +149,8 @@ EOF
 
 # Keep the PostgreSQL config next to the data, so it persists on the DB disk.
 makefile root:root 0644 "$tmp"/etc/conf.d/postgresql <<'EOF'
-pg_version="18"
-data_dir="/var/lib/postgresql/18/data"
+pg_version="19"
+data_dir="/var/lib/postgresql/19/data"
 conf_dir="$data_dir"
 initdb_opts="-E UTF-8 --locale-provider=icu --icu-locale=en-001-x-icu --data-checksums --auth-local=peer --auth-host=scram-sha-256"
 EOF

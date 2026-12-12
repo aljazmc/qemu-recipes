@@ -10,7 +10,7 @@ trap 'rm -rf "$work"' EXIT
 
 mkdir -p "$work/aports/scripts" "$work/aports/main/zlib" "$work/iso" "$work/tests" "$work/.github/workflows"
 cp "$repo"/aports/scripts/*.sh "$work/aports/scripts/"
-touch "$work/aports/scripts/mkimage.sh" "$work/iso/alpine-v3.24-node-x86_64.iso" "$work/alpine.qcow2" "$work/tests/smoke-test.sh"
+touch "$work/aports/scripts/mkimage.sh" "$work/iso/alpine-v3.25-node-x86_64.iso" "$work/alpine.qcow2" "$work/tests/smoke-test.sh"
 (cd "$work" && "${OVERLAY_SH:-sh}" "$repo/project.sh" clean) > /dev/null 2>&1
 
 for script in "$repo"/aports/scripts/*.sh; do

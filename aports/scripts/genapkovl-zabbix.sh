@@ -2,7 +2,7 @@
 # genapkovl-zabbix.sh - build the boot overlay (apkovl) for the "zabbix" profile
 # Installed by mkimg.zabbix.sh via apkovl
 #
-# The resulting VM boots straight into Zabbix 7.4 (server, web frontend on
+# The resulting VM boots straight into Zabbix 8.0 (server, web frontend on
 # nginx + PHP 8.3, PostgreSQL 18) and Grafana with the Zabbix plugin, and
 # monitors every VM from this repository it finds on the monitoring network
 # (see monitoring-agent.sh): each one becomes a Zabbix host (group
@@ -16,7 +16,7 @@
 #   mkdir -p ~/zabbix-dev
 #   qemu-img create -f qcow2 ~/zabbix-data.qcow2 8G   # optional, keeps the data
 #   qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 \
-#       -cdrom iso/alpine-v3.24-zabbix-x86_64.iso \
+#       -cdrom iso/alpine-v3.25-zabbix-x86_64.iso \
 #       -nic user,model=virtio-net-pci,hostfwd=tcp::8080-:80,hostfwd=tcp::3000-:3000,hostfwd=tcp::2222-:22 \
 #       -nic socket,model=virtio-net-pci,mcast=230.0.0.1:1234,localaddr=127.0.0.1 \
 #       -virtfs local,path="$HOME/zabbix-dev",mount_tag=zabbix,security_model=none,id=zabbix \
@@ -45,6 +45,7 @@ HOSTNAME="${1:-zabbix}"
 : "${ZABBIX_ADMIN_PASSWORD:=zabbix}"
 
 PHP=php83
+# the newest PostgreSQL that Zabbix 8.0 supports
 PG=postgresql18
 
 cleanup() { rm -rf "$tmp"; }
