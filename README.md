@@ -58,12 +58,12 @@ The `prometheus`, `zabbix` and `grafana` VMs find the other VMs on a shared
 | `django`    | Django 5.2 (runserver), PostgreSQL 19         | `/var/www/html`    | <http://localhost:8080>                   |
 | `drupal`    | Apache, PHP 8.5, MariaDB, installed Drupal    | `/var/www/html`    | <http://localhost:8080>                   |
 | `grafana`   | Grafana, every prometheus/zabbix VM found as a data source | `/srv/grafana` | <http://localhost:3000> |
-| `joomla`    | Apache, PHP 8.4, MariaDB, installed Joomla    | `/var/www/html`    | <http://localhost:8080>                   |
-| `lamp`      | Apache, PHP 8.4, MariaDB                      | `/var/www/html`    | <http://localhost:8080>                   |
+| `joomla`    | Apache, PHP 8.5, MariaDB, installed Joomla    | `/var/www/html`    | <http://localhost:8080>                   |
+| `lamp`      | Apache, PHP 8.5, MariaDB                      | `/var/www/html`    | <http://localhost:8080>                   |
 | `laravel`   | lighttpd, PHP 8.5 (FPM), MariaDB, Composer    | `/var/www/html`    | <http://localhost:8080>                   |
 | `node`      | Node.js 26, PostgreSQL 19                     | `/var/www/html`    | <http://localhost:8080>                   |
 | `prometheus` | Prometheus scraping every VM found, Grafana | `/srv/prometheus` | <http://localhost:3000> (Grafana), <http://localhost:9090> |
-| `wordpress` | Apache, PHP 8.4, MariaDB, installed WordPress | `/var/www/html`    | <http://localhost:8080>                   |
+| `wordpress` | Apache, PHP 8.5, MariaDB, installed WordPress | `/var/www/html`    | <http://localhost:8080>                   |
 | `x11`       | X11 desktop (openbox) over VNC / noVNC        | `/home/alpine`     | <http://localhost:6080/vnc.html?autoconnect=1&resize=remote> or `vncviewer localhost:5900` |
 | `zabbix`    | Zabbix monitoring every VM found, Grafana     | `/srv/zabbix`      | <http://localhost:8080> (Zabbix), <http://localhost:3000> (Grafana) |
 

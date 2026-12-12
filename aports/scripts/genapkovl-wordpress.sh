@@ -3,7 +3,7 @@
 # Installed by mkimg.wordpress.sh via apkovl
 #
 # The resulting VM boots straight into a working, already installed WordPress
-# site (Apache + PHP 8.4 + MariaDB). Nothing has to be installed or configured
+# site (Apache + PHP 8.5 + MariaDB). Nothing has to be installed or configured
 # inside the guest.
 #
 # Host <-> guest sharing of the webroot (/var/www/html) is done with virtio-9p.
@@ -48,7 +48,7 @@ HOSTNAME="${1:-wordpress}"
 : "${WP_ADMIN_EMAIL:=admin@example.com}"
 : "${WP_VERSION:=latest}"
 
-PHP=php84
+PHP=php85
 
 cleanup() { rm -rf "$tmp"; }
 tmp="$(mktemp -d)"
@@ -109,7 +109,6 @@ $PHP-iconv
 $PHP-intl
 $PHP-mbstring
 $PHP-mysqli
-$PHP-opcache
 $PHP-openssl
 $PHP-pecl-apcu
 $PHP-phar

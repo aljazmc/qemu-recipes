@@ -8,7 +8,7 @@ profile_lamp() {
     # root tmpfs (diskless): up to 75% of RAM instead of 50%, the packages live there
     kernel_cmdline="$kernel_cmdline rootflags=size=75%"
     title="LAMP"
-    desc="Self-hosted LAMP development server (Apache, PHP 8.4, MariaDB)"
+    desc="Self-hosted LAMP development server (Apache, PHP 8.5, MariaDB)"
     profile_abbrev="lamp"
     hostname="lamp"
     apks="$apks
@@ -21,31 +21,30 @@ profile_lamp() {
         mariadb-openrc
         openssh
         openssh-server-common-openrc
-        php84
-        php84-apache2
-        php84-ctype
-        php84-curl
-        php84-dom
-        php84-fileinfo
-        php84-gd
-        php84-iconv
-        php84-intl
-        php84-mbstring
-        php84-mysqli
-        php84-opcache
-        php84-openssl
-        php84-pdo
-        php84-pdo_mysql
-        php84-phar
-        php84-posix
-        php84-session
-        php84-simplexml
-        php84-sodium
-        php84-tokenizer
-        php84-xml
-        php84-xmlreader
-        php84-xmlwriter
-        php84-zip
+        php85
+        php85-apache2
+        php85-ctype
+        php85-curl
+        php85-dom
+        php85-fileinfo
+        php85-gd
+        php85-iconv
+        php85-intl
+        php85-mbstring
+        php85-mysqli
+        php85-openssl
+        php85-pdo
+        php85-pdo_mysql
+        php85-phar
+        php85-posix
+        php85-session
+        php85-simplexml
+        php85-sodium
+        php85-tokenizer
+        php85-xml
+        php85-xmlreader
+        php85-xmlwriter
+        php85-zip
         avahi
         avahi-openrc
         dbus

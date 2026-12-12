@@ -2,7 +2,7 @@
 # genapkovl-lamp.sh - build the boot overlay (apkovl) for the "lamp" profile
 # Installed by mkimg.lamp.sh via apkovl
 #
-# The resulting VM boots straight into a working LAMP stack (Apache + PHP 8.4
+# The resulting VM boots straight into a working LAMP stack (Apache + PHP 8.5
 # + MariaDB) with a ready-to-use database. Nothing has to be installed or
 # configured inside the guest.
 #
@@ -41,7 +41,7 @@ HOSTNAME="${1:-lamp}"
 : "${DB_USER:=app}"
 : "${DB_PASSWORD:=app}"
 
-PHP=php84
+PHP=php85
 
 cleanup() { rm -rf "$tmp"; }
 tmp="$(mktemp -d)"
@@ -101,7 +101,6 @@ $PHP-iconv
 $PHP-intl
 $PHP-mbstring
 $PHP-mysqli
-$PHP-opcache
 $PHP-openssl
 $PHP-pdo
 $PHP-pdo_mysql
