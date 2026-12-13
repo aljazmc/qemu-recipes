@@ -8,7 +8,7 @@ profile_grafana() {
     # root tmpfs (diskless): up to 75% of RAM instead of 50%, the packages live there
     kernel_cmdline="$kernel_cmdline rootflags=size=75%"
     title="Grafana"
-    desc="Grafana with the prometheus and zabbix VMs on the monitoring network as data sources"
+    desc="Grafana with the prometheus, zabbix and icinga VMs on the monitoring network as data sources"
     profile_abbrev="grafana"
     hostname="grafana"
     apks="$apks

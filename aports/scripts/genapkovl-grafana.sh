@@ -3,9 +3,10 @@
 # Installed by mkimg.grafana.sh via apkovl
 #
 # The resulting VM boots straight into Grafana (with the Zabbix plugin) and
-# adds every prometheus and zabbix VM from this repository it finds on the
-# monitoring network (see monitoring-agent.sh) as a data source:
-# "Prometheus on <vm>" and "Zabbix on <vm>". VMs that come up later are added
+# adds every prometheus, zabbix and icinga VM from this repository it finds on
+# the monitoring network (see monitoring-agent.sh) as a data source:
+# "Prometheus on <vm>" (icinga too, its VictoriaMetrics answers like
+# Prometheus) and "Zabbix on <vm>". VMs that come up later are added
 # within ~10s, and a data source follows its VM when the VM's address
 # changes. Nothing has to be installed or configured inside the guest.
 #
@@ -25,8 +26,8 @@
 # - The shared directory (/srv/grafana) holds dashboards/*.json (folder
 #   "Shared", re-read every 10s, so dashboards edited on the host show up
 #   right away).
-# - The dashboards "VMs (Prometheus)" and "VMs (Zabbix)" (folder
-#   qemu-recipes) let you pick any discovered data source.
+# - The dashboards "VMs (Prometheus)", "VMs (Zabbix)" and "VMs (Icinga)"
+#   (folder qemu-recipes) let you pick any discovered data source.
 # - Data sources stay when their VM goes away, so a VM that is only down for
 #   a while keeps its history and dashboards.
 # - A blank virtio disk is formatted (ext4, label "grafanadb") on first boot
@@ -197,7 +198,7 @@ EOF
 makefile root:root 0755 "$tmp"/etc/init.d/grafana-discover <<'EOF'
 #!/sbin/openrc-run
 
-description="Add the prometheus/zabbix VMs on the monitoring network to Grafana"
+description="Add the prometheus/zabbix/icinga VMs on the monitoring network to Grafana"
 
 supervisor=supervise-daemon
 command=/usr/local/bin/grafana-discover

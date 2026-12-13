@@ -14,8 +14,8 @@
 # group other than the default one). The monitoring profiles get companion
 # VMs on it and must discover and monitor them:
 #
-#   prometheus, zabbix   a node VM
-#   grafana              a prometheus and a zabbix VM
+#   icinga, prometheus, zabbix   a node VM
+#   grafana                      a prometheus and a zabbix VM
 #
 # Usage:
 #   tests/smoke-test.sh                 test every ISO found in iso/
@@ -38,7 +38,7 @@ set -u
 
 cd "$(dirname "$0")/.." || exit 1
 
-PROFILES="django drupal grafana joomla lamp laravel node prometheus wordpress x11 zabbix"
+PROFILES="django drupal grafana icinga joomla lamp laravel node prometheus wordpress x11 zabbix"
 PORT_BASE=${SMOKE_PORT_BASE:-18080}
 HTTP_PORT=$PORT_BASE
 SSH_PORT=$((PORT_BASE + 1))
@@ -125,7 +125,7 @@ mem_of() {
 # share_tag_of PROFILE: the -virtfs mount_tag the profile mounts
 share_tag_of() {
 	case $1 in
-		drupal|grafana|joomla|prometheus|wordpress|zabbix) echo "$1" ;;
+		drupal|grafana|icinga|joomla|prometheus|wordpress|zabbix) echo "$1" ;;
 		x11) echo home ;;
 		*) echo www ;;
 	esac
@@ -136,6 +136,7 @@ guest_ports_of() {
 	case $1 in
 		django) echo 8000 ;;
 		grafana) echo 3000 ;;
+		icinga) echo 3000 5665 ;;
 		node) echo 3000 ;;
 		prometheus) echo 3000 9090 ;;
 		x11) echo 6080 ;;
@@ -146,7 +147,7 @@ guest_ports_of() {
 
 companions_of() {
 	case $1 in
-		prometheus|zabbix) echo node ;;
+		icinga|prometheus|zabbix) echo node ;;
 		grafana) echo prometheus zabbix ;;
 	esac
 }
@@ -256,6 +257,16 @@ zabbix_agent_up() {
 	echo "$out" | grep -q '"available":"1"'
 }
 
+# icinga_ok PORT TYPE NAME: Icinga has checked the object (hosts or services)
+# NAME, and it is UP or OK (state 0, after a first check)
+icinga_ok() {
+	local out
+	out=$(curl -s -k --max-time 10 -u root:icinga \
+		"https://127.0.0.1:$1/v1/objects/$2/$3?attrs=state&attrs=last_check_result") || return 1
+	echo "$out" > "$WORK/icinga-$2-$3.json"
+	echo "$out" | grep -q '"exit_status":0[,.}].*"state":0[,.}]'
+}
+
 # share_owned: the shared directory is not empty and everything in it
 # belongs to the host user
 share_owned() {
@@ -330,6 +341,21 @@ test_profile() {
 				grafana "$HTTP_PORT" /api/datasources/uid/zabbix-zabbix/health '"status": *"OK"' || ok=1
 			wait_for "the dashboards are provisioned" \
 				grafana "$HTTP_PORT" '/api/search?tag=qemu-recipes' 'VMs \(Zabbix\)' || ok=1
+			;;
+		icinga)
+			wait_for "Icinga pings the node VM it discovered" \
+				icinga_ok "$EXTRA_PORT" hosts node || ok=1
+			wait_for "Icinga checks the node VM's sshd" \
+				icinga_ok "$EXTRA_PORT" services 'node!ssh' || ok=1
+			wait_for "Icinga checks the node VM's memory (node_exporter)" \
+				icinga_ok "$EXTRA_PORT" services 'node!memory' || ok=1
+			wait_for "Grafana's Icinga data source works" \
+				grafana "$HTTP_PORT" /api/datasources/uid/icinga/health '"status": *"OK"' || ok=1
+			wait_for "Grafana has the state of the node VM" \
+				grafana "$HTTP_PORT" '/api/datasources/proxy/uid/icinga/api/v1/query?query=icinga_state%7Bhostname%3D%22node%22%2Cservice%3D%22memory%22%7D' \
+				'"value":\[[0-9.]+,"0"\]' || ok=1
+			wait_for "the dashboards are provisioned" \
+				grafana "$HTTP_PORT" '/api/search?tag=qemu-recipes' 'VMs \(Icinga\)' || ok=1
 			;;
 		joomla)
 			wait_for "Joomla front page renders (database works)" \

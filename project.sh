@@ -20,6 +20,7 @@ find aports/scripts -mindepth 1 -maxdepth 1 \
         /aports\/scripts\/genapkovl-django.sh/d;
         /aports\/scripts\/genapkovl-drupal.sh/d;
         /aports\/scripts\/genapkovl-grafana.sh/d;
+        /aports\/scripts\/genapkovl-icinga.sh/d;
         /aports\/scripts\/genapkovl-joomla.sh/d;
         /aports\/scripts\/genapkovl-lamp.sh/d;
         /aports\/scripts\/genapkovl-laravel.sh/d;
@@ -31,6 +32,7 @@ find aports/scripts -mindepth 1 -maxdepth 1 \
         /aports\/scripts\/mkimg.django.sh/d;
         /aports\/scripts\/mkimg.drupal.sh/d;
         /aports\/scripts\/mkimg.grafana.sh/d;
+        /aports\/scripts\/mkimg.icinga.sh/d;
         /aports\/scripts\/mkimg.joomla.sh/d;
         /aports\/scripts\/mkimg.lamp.sh/d;
         /aports\/scripts\/mkimg.laravel.sh/d;

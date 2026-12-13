@@ -1,4 +1,4 @@
-# monitoring-grafana.sh - sourced by genapkovl-{grafana,prometheus,zabbix}.sh
+# monitoring-grafana.sh - sourced by genapkovl-{grafana,icinga,prometheus,zabbix}.sh
 #
 # Grafana as set up by the monitoring profiles:
 # - listens on :3000, admin user from GRAFANA_ADMIN_USER/_PASSWORD,
@@ -75,6 +75,7 @@ grafana_setup() {
 	mkdir -p "$tmp"/usr/share/qemu-recipes/dashboards
 	grafana_node_dashboard > "$tmp"/usr/share/qemu-recipes/dashboards/vms-prometheus.json
 	grafana_zabbix_dashboard > "$tmp"/usr/share/qemu-recipes/dashboards/vms-zabbix.json
+	grafana_icinga_dashboard > "$tmp"/usr/share/qemu-recipes/dashboards/vms-icinga.json
 
 	rc_add grafana default
 }
@@ -227,6 +228,111 @@ grafana_zabbix_dashboard() {
 	        "group": { "filter": "/.*/" }, "host": { "filter": "/.*/" },
 	        "itemTag": { "filter": "" }, "item": { "filter": "Zabbix agent availability" },
 	        "functions": [], "options": { "showDisabledItems": false } } ] }
+	  ]
+	}
+	EOF
+}
+
+# Dashboard: the VMs as seen by Icinga 2 (what its InfluxdbWriter puts into
+# the VictoriaMetrics of an icinga VM)
+grafana_icinga_dashboard() {
+	cat <<-'EOF'
+	{
+	  "uid": "qemu-recipes-vms-icinga",
+	  "title": "VMs (Icinga)",
+	  "tags": ["qemu-recipes"],
+	  "schemaVersion": 39,
+	  "time": { "from": "now-1h", "to": "now" },
+	  "refresh": "30s",
+	  "templating": { "list": [
+	    { "name": "datasource", "label": "Icinga", "type": "datasource",
+	      "query": "prometheus" },
+	    { "name": "host", "label": "VM", "type": "query",
+	      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+	      "query": { "query": "label_values(icinga_state, hostname)", "refId": "vars" },
+	      "refresh": 2, "multi": true, "includeAll": true,
+	      "current": { "text": "All", "value": "$__all" } }
+	  ] },
+	  "panels": [
+	    { "id": 1, "type": "stat", "title": "Hosts",
+	      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
+	      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+	      "fieldConfig": { "defaults": { "thresholds": { "mode": "absolute", "steps": [
+	        { "color": "green", "value": null }, { "color": "green", "value": 1 } ] } }, "overrides": [] },
+	      "targets": [ { "refId": "A", "instant": true,
+	        "expr": "count(icinga_state{service=\"\"})" } ] },
+	    { "id": 2, "type": "stat", "title": "Hosts down",
+	      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
+	      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+	      "fieldConfig": { "defaults": { "thresholds": { "mode": "absolute", "steps": [
+	        { "color": "green", "value": null }, { "color": "red", "value": 1 } ] } }, "overrides": [] },
+	      "targets": [ { "refId": "A", "instant": true,
+	        "expr": "count(icinga_state{service=\"\"} > 0) or vector(0)" } ] },
+	    { "id": 3, "type": "stat", "title": "Services critical",
+	      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
+	      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+	      "fieldConfig": { "defaults": { "thresholds": { "mode": "absolute", "steps": [
+	        { "color": "green", "value": null }, { "color": "red", "value": 1 } ] } }, "overrides": [] },
+	      "targets": [ { "refId": "A", "instant": true,
+	        "expr": "count(icinga_state{service!=\"\"} == 2) or vector(0)" } ] },
+	    { "id": 4, "type": "stat", "title": "Services warning or unknown",
+	      "gridPos": { "x": 18, "y": 0, "w": 6, "h": 4 },
+	      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+	      "fieldConfig": { "defaults": { "thresholds": { "mode": "absolute", "steps": [
+	        { "color": "green", "value": null }, { "color": "orange", "value": 1 } ] } }, "overrides": [] },
+	      "targets": [ { "refId": "A", "instant": true,
+	        "expr": "count(icinga_state{service!=\"\"} == 1 or icinga_state{service!=\"\"} == 3) or vector(0)" } ] },
+	    { "id": 5, "type": "table", "title": "Hosts",
+	      "gridPos": { "x": 0, "y": 4, "w": 9, "h": 8 },
+	      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+	      "fieldConfig": { "defaults": {
+	        "custom": { "cellOptions": { "type": "color-text" } },
+	        "mappings": [ { "type": "value", "options": {
+	        "0": { "text": "UP", "color": "green" },
+	        "1": { "text": "DOWN", "color": "red" } } } ] }, "overrides": [] },
+	      "targets": [ { "refId": "A", "instant": true, "format": "table",
+	        "expr": "sum by (hostname, profile) (icinga_state{service=\"\", hostname=~\"$host\"})" } ],
+	      "transformations": [ { "id": "organize", "options": {
+	        "excludeByName": { "Time": true },
+	        "renameByName": { "hostname": "host", "Value": "state" } } } ] },
+	    { "id": 6, "type": "table", "title": "Services",
+	      "gridPos": { "x": 9, "y": 4, "w": 15, "h": 8 },
+	      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+	      "fieldConfig": { "defaults": {
+	        "custom": { "cellOptions": { "type": "color-text" } },
+	        "mappings": [ { "type": "value", "options": {
+	        "0": { "text": "OK", "color": "green" },
+	        "1": { "text": "WARNING", "color": "orange" },
+	        "2": { "text": "CRITICAL", "color": "red" },
+	        "3": { "text": "UNKNOWN", "color": "purple" } } } ] }, "overrides": [] },
+	      "targets": [ { "refId": "A", "instant": true, "format": "table",
+	        "expr": "sum by (hostname, service) (icinga_state{service!=\"\", hostname=~\"$host\"})" } ],
+	      "transformations": [ { "id": "groupingToMatrix", "options": {
+	        "columnField": "service", "rowField": "hostname", "valueField": "Value" } } ] },
+	    { "id": 7, "type": "timeseries", "title": "Load per CPU (1m)",
+	      "gridPos": { "x": 0, "y": 12, "w": 12, "h": 8 },
+	      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+	      "fieldConfig": { "defaults": { "unit": "short", "min": 0 }, "overrides": [] },
+	      "targets": [ { "refId": "A", "legendFormat": "{{hostname}}",
+	        "expr": "icinga_value{service=\"load\", hostname=~\"$host\"}" } ] },
+	    { "id": 8, "type": "timeseries", "title": "Memory used",
+	      "gridPos": { "x": 12, "y": 12, "w": 12, "h": 8 },
+	      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+	      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 }, "overrides": [] },
+	      "targets": [ { "refId": "A", "legendFormat": "{{hostname}}",
+	        "expr": "icinga_value{service=\"memory\", hostname=~\"$host\"}" } ] },
+	    { "id": 9, "type": "timeseries", "title": "Filesystems used (/ is RAM)",
+	      "gridPos": { "x": 0, "y": 20, "w": 12, "h": 8 },
+	      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+	      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 }, "overrides": [] },
+	      "targets": [ { "refId": "A", "legendFormat": "{{hostname}} {{metric}}",
+	        "expr": "icinga_value{service=\"disk\", hostname=~\"$host\"}" } ] },
+	    { "id": 10, "type": "timeseries", "title": "Ping round trip",
+	      "gridPos": { "x": 12, "y": 20, "w": 12, "h": 8 },
+	      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+	      "fieldConfig": { "defaults": { "unit": "s", "min": 0 }, "overrides": [] },
+	      "targets": [ { "refId": "A", "legendFormat": "{{hostname}}",
+	        "expr": "icinga_value{service=\"\", metric=\"rta\", hostname=~\"$host\"}" } ] }
 	  ]
 	}
 	EOF
