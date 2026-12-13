@@ -4,14 +4,14 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Alpine Linux 3.25](https://img.shields.io/badge/Alpine%20Linux-3.25-0d597f?logo=alpinelinux&logoColor=white)](https://alpinelinux.org/)
 [![QEMU](https://img.shields.io/badge/QEMU-KVM-ff6600?logo=qemu&logoColor=white)](https://www.qemu.org/)
-[![Profiles](https://img.shields.io/badge/profiles-11-0a7bbb)](#profiles)
+[![Profiles](https://img.shields.io/badge/profiles-12-0a7bbb)](#profiles)
 [![Docker](https://img.shields.io/badge/built%20in-aljazmc%2Fimage--spinner-2496ed?logo=docker&logoColor=white)](https://hub.docker.com/r/aljazmc/image-spinner)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
 
-Ready-to-boot development VMs as custom Alpine Linux ISOs. Each of the 11
+Ready-to-boot development VMs as custom Alpine Linux ISOs. Each of the 12
 profiles boots straight into its stack, from Django and Laravel to an X11
-desktop and a monitoring trio of Prometheus, Zabbix and Grafana, with nothing
-to install or configure inside the guest.
+desktop and a monitoring quartet of Prometheus, Zabbix, Icinga and Grafana,
+with nothing to install or configure inside the guest.
 
 ## Features
 
@@ -22,9 +22,9 @@ to install or configure inside the guest.
   editable on both sides.
 - **Persistent data.** The first blank virtio disk is formatted as ext4 on
   first boot and holds the database from then on.
-- **Monitoring that finds itself.** The `prometheus`, `zabbix` and `grafana`
-  VMs discover the other VMs on a shared network and monitor them on their
-  own.
+- **Monitoring that finds itself.** The `prometheus`, `zabbix`, `icinga` and
+  `grafana` VMs discover the other VMs on a shared network and monitor them on
+  their own.
 - **Tested boots.** `tests/smoke-test.sh` boots every ISO headless and checks
   the login prompt, SSH, the stack's page with its database and the
   ownership of shared files.
@@ -50,14 +50,15 @@ Ready-to-boot Alpine Linux (3.25 stable, x86_64) ISO images for QEMU development
 Each image starts its stack on boot with no installation or configuration
 inside the guest, and shares a host directory with the VM over virtio-9p, so
 you can edit files on the host and see the result in the VM right away.
-The `prometheus`, `zabbix` and `grafana` VMs find the other VMs on a shared
+The `prometheus`, `zabbix`, `icinga` and `grafana` VMs find the other VMs on a shared
 [monitoring network](#monitoring-network) and monitor them on their own.
 
 | Profile     | What boots                                    | Shared host dir is | Open on the host                          |
 |-------------|-----------------------------------------------|--------------------|-------------------------------------------|
 | `django`    | Django 5.2 (runserver), PostgreSQL 19         | `/var/www/html`    | <http://localhost:8080>                   |
 | `drupal`    | Apache, PHP 8.5, MariaDB, installed Drupal    | `/var/www/html`    | <http://localhost:8080>                   |
-| `grafana`   | Grafana, every prometheus/zabbix VM found as a data source | `/srv/grafana` | <http://localhost:3000> |
+| `grafana`   | Grafana, every prometheus/zabbix/icinga VM found as a data source | `/srv/grafana` | <http://localhost:3000> |
+| `icinga`    | Icinga 2 monitoring every VM found, Grafana   | `/srv/icinga`      | <http://localhost:3000> (Grafana), <https://localhost:5665/v1> (API) |
 | `joomla`    | Apache, PHP 8.5, MariaDB, installed Joomla    | `/var/www/html`    | <http://localhost:8080>                   |
 | `lamp`      | Apache, PHP 8.5, MariaDB                      | `/var/www/html`    | <http://localhost:8080>                   |
 | `laravel`   | lighttpd, PHP 8.5 (FPM), MariaDB, Composer    | `/var/www/html`    | <http://localhost:8080>                   |
@@ -112,9 +113,9 @@ node_exporter answer, the stack serves its page with a working database (the
 noVNC page and the VNC server for `x11`), and the files created in the shared
 directory belong to you. The monitoring profiles get companion VMs on a
 monitoring network of the test's own and must monitor them: a `node` VM for
-`prometheus` and `zabbix` (scraped, agent available in Zabbix), and a
-`prometheus` and a `zabbix` VM for `grafana` (working data sources), so build
-those ISOs too. It needs `curl` and takes a few minutes per profile. The exit status is
+`prometheus`, `zabbix` and `icinga` (scraped, agent available in Zabbix,
+checks OK in Icinga), and a `prometheus` and a `zabbix` VM for `grafana`
+(working data sources), so build those ISOs too. It needs `curl` and takes a few minutes per profile. The exit status is
 non-zero if any profile fails, and the work directory (serial log, shared
 directory, fetched pages) is kept for inspection.
 
@@ -141,8 +142,9 @@ on every push and pull request. Each is a script of its own,
   `genapkovl-<profile>.sh` on any Linux, offline, with `chown` and `wget`
   stood in for (`tests/helpers/overlay.sh`): named after its hostname, every
   service it ships enabled and valid shell, sshd and the monitoring agents
-  started, the build settings in `/etc/conf.d`, Joomla's password rule, and
-  the Grafana Zabbix plugin bundled only with the right SHA-256.
+  started, the build settings in `/etc/conf.d`, Joomla's password rule,
+  the Grafana Zabbix plugin bundled only with the right SHA-256, and Icinga's
+  node_exporter check.
 - `profiles/`: every profile has its generator and its `mkimg` profile.
 - `smoke/`: the smoke test's answers to an unknown profile, no ISOs and no
   QEMU, with QEMU stood in for.
@@ -249,17 +251,49 @@ qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.25-grafana-x8
   -drive file="$HOME/grafana-data.qcow2",if=virtio,format=qcow2
 ```
 
-- Every `prometheus` and `zabbix` VM on the monitoring network becomes a data
-  source, "Prometheus on <vm>" or "Zabbix on <vm>", within about 10 seconds
-  of showing up. A data source stays when its VM goes away, and follows the
+- Every `prometheus`, `zabbix` and `icinga` VM on the monitoring network
+  becomes a data source, "Prometheus on <vm>" (`icinga` too, which answers
+  like Prometheus) or "Zabbix on <vm>", within about 10 seconds of showing up. A data source stays when its VM goes away, and follows the
   VM when its address changes.
-- Log in as `admin` / `admin`. The dashboards "VMs (Prometheus)" and
-  "VMs (Zabbix)" (folder qemu-recipes) let you pick the data source.
+- Log in as `admin` / `admin`. The dashboards "VMs (Prometheus)",
+  "VMs (Zabbix)" and "VMs (Icinga)" (folder qemu-recipes) let you pick the
+  data source.
 - JSON files in `dashboards/` of the shared directory appear in the folder
   "Shared" and are re-read every 10 seconds, so you can edit dashboards on
   the host.
 - The Zabbix plugin is bundled in the image. Discovered Zabbix VMs are
   queried as `Admin` / `zabbix` (see [Build-time settings](#build-time-settings)).
+
+### icinga
+
+```sh
+mkdir -p ~/icinga-dev
+qemu-img create -f qcow2 ~/icinga-data.qcow2 4G         # optional: keeps the data
+qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom iso/alpine-v3.25-icinga-x86_64.iso \
+  -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:3000-:3000,hostfwd=tcp:127.0.0.1:5665-:5665,hostfwd=tcp:127.0.0.1:2222-:22 \
+  -nic socket,model=virtio-net-pci,mcast=230.0.0.1:1234,localaddr=127.0.0.1 \
+  -virtfs local,path="$HOME/icinga-dev",mount_tag=icinga,security_model=none,id=icinga \
+  -drive file="$HOME/icinga-data.qcow2",if=virtio,format=qcow2
+```
+
+- Every VM on the monitoring network becomes an Icinga host within about 10
+  seconds of showing up. It is pinged and gets the services `ssh`, `load`,
+  `memory` and `disk`, checked every 30 seconds; the last three read its
+  node_exporter. The icinga VM itself is in there too.
+- A host stays when its VM goes away, and is DOWN then. Delete its file in
+  `hosts/` of the shared directory to forget it.
+- Grafana (`admin` / `admin`) has the dashboard "VMs (Icinga)": the state of
+  every host and service, load, memory, filesystems and ping times. Icinga 2
+  writes them to VictoriaMetrics in the VM, which Grafana reads like a
+  Prometheus.
+- The shared directory holds `conf.d/*.conf` (your own Icinga 2 objects,
+  starting with an example `http` service), `hosts/*.conf` (the VMs found) and
+  `dashboards/*.json` (Grafana, folder "Shared"). Icinga 2 is reloaded within
+  about 10 seconds of a change, and keeps running as before if the change has
+  an error.
+- The Icinga 2 API answers on port 5665 with a self-signed certificate:
+  `curl -k -u root:icinga https://localhost:5665/v1/objects/hosts`.
+- There is no Icinga Web: it needs Icinga DB, which Alpine doesn't package.
 
 ### joomla
 
@@ -472,9 +506,9 @@ that line a VM works as before, it just can't be monitored by the others.
 - Every VM announces itself there over mDNS (avahi) as a
   `_qemu-recipes._tcp` service, with its profile and the ports of its
   agents. Two VMs with the same name get unique ones (`node`, `node-2`).
-- Every VM runs node_exporter (port 9100) for Prometheus and zabbix_agent2
+- Every VM runs node_exporter (port 9100) for Prometheus and Icinga, and zabbix_agent2
   (port 10050, passive checks from the monitoring network) for Zabbix.
-- The `prometheus`, `zabbix` and `grafana` VMs browse these announcements
+- The `prometheus`, `zabbix`, `icinga` and `grafana` VMs browse these announcements
   and set themselves up: start them in any order, and start or stop other
   VMs whenever you like.
 - `qemu-recipes-peers` in a monitoring VM lists what it sees.
@@ -492,8 +526,8 @@ that line a VM works as before, it just can't be monitored by the others.
   `security_model=none` in `-virtfs`.
 - **Without `-virtfs`** the shared directory lives in the VM's RAM instead.
 - **Database disk.** On first boot the first blank virtio disk is formatted
-  (ext4, labelled `djangodb`, `drupaldb`, `grafanadb`, `joomladb`, `lampdb`,
-  `laraveldb`, `nodedb`, `promdb`, `wpdb` or `zabbixdb`) and used for the
+  (ext4, labelled `djangodb`, `drupaldb`, `grafanadb`, `icingadata`,
+  `joomladb`, `lampdb`, `laraveldb`, `nodedb`, `promdb`, `wpdb` or `zabbixdb`) and used for the
   database (for the monitoring profiles: the collected data and Grafana)
   from then on. Without it the database lives in RAM. Either way, anything
   kept in RAM is lost on poweroff.
@@ -541,6 +575,10 @@ They end up in `/etc/conf.d/<profile>` in the guest.
 |             | `GRAFANA_ADMIN_PASSWORD` | `admin`               |
 |             | `ZABBIX_USER`, `ZABBIX_PASSWORD` | `Admin`, `zabbix` (for discovered Zabbix VMs) |
 |             | `GRAFANA_ZABBIX_PLUGIN_VERSION` | `latest`       |
+| `icinga`    | `GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD` | `admin` |
+|             | `ICINGA_API_USER`, `ICINGA_API_PASSWORD` | `root`, `icinga` |
+|             | `ICINGA_CHECK_INTERVAL` | `30s`                  |
+|             | `METRICS_RETENTION`   | `15d`                    |
 | `joomla`    | `JOOMLA_SITE_NAME`    | `Joomla Dev`             |
 |             | `JOOMLA_ADMIN_USER`   | `admin`                  |
 |             | `JOOMLA_ADMIN_PASSWORD` | `admin-password` (12+ characters) |
