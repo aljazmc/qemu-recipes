@@ -1,12 +1,20 @@
 # qemu-recipes
 
 [![CI](https://github.com/aljazmc/qemu-recipes/actions/workflows/ci.yml/badge.svg)](https://github.com/aljazmc/qemu-recipes/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Alpine Linux 3.25](https://img.shields.io/badge/Alpine%20Linux-3.25-0d597f?logo=alpinelinux&logoColor=white)](https://alpinelinux.org/)
-[![QEMU](https://img.shields.io/badge/QEMU-KVM-ff6600?logo=qemu&logoColor=white)](https://www.qemu.org/)
-[![Profiles](https://img.shields.io/badge/profiles-12-0a7bbb)](#profiles)
-[![Docker](https://img.shields.io/badge/built%20in-aljazmc%2Fimage--spinner-2496ed?logo=docker&logoColor=white)](https://hub.docker.com/r/aljazmc/image-spinner)
-[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Alpine Linux: 3.25 · x86_64](https://img.shields.io/badge/Alpine%20Linux-3.25%20%C2%B7%20x86__64-0d597f?logo=alpinelinux&logoColor=white)](#profiles)
+[![QEMU: KVM recommended](https://img.shields.io/badge/QEMU-KVM%20recommended-ff6600?logo=qemu&logoColor=white)](#requirements)
+[![output: bootable ISO per profile](https://img.shields.io/badge/output-bootable%20ISO%20per%20profile-0a7bbb)](#build)
+[![web: Django · Drupal · Joomla · LAMP · Laravel · Node · WordPress](https://img.shields.io/badge/web-Django%20%C2%B7%20Drupal%20%C2%B7%20Joomla%20%C2%B7%20LAMP%20%C2%B7%20Laravel%20%C2%B7%20Node%20%C2%B7%20WordPress-0a7bbb)](#profiles)
+[![monitoring: Prometheus · Zabbix · Icinga · Grafana](https://img.shields.io/badge/monitoring-Prometheus%20%C2%B7%20Zabbix%20%C2%B7%20Icinga%20%C2%B7%20Grafana-e6522c?logo=prometheus&logoColor=white)](#monitoring-network)
+[![desktop: X11 over VNC · noVNC](https://img.shields.io/badge/desktop-X11%20over%20VNC%20%C2%B7%20noVNC-555555)](#profiles)
+[![stack: PHP 8.5 · PostgreSQL 19 · Node.js 26](https://img.shields.io/badge/stack-PHP%208.5%20%C2%B7%20PostgreSQL%2019%20%C2%B7%20Node.js%2026-777bb4)](#profiles)
+[![sharing: virtio-9p host dir · ext4 data disk](https://img.shields.io/badge/sharing-virtio--9p%20host%20dir%20%C2%B7%20ext4%20data%20disk-555555)](#how-sharing-and-persistence-work)
+[![tests: boot smoke test · offline unit tests (kcov)](https://img.shields.io/badge/tests-boot%20smoke%20test%20%C2%B7%20offline%20unit%20tests%20%28kcov%29-2ea44f)](#smoke-test)
+[![built in: aljazmc/image-spinner](https://img.shields.io/badge/built%20in-aljazmc%2Fimage--spinner-2496ed?logo=docker&logoColor=white)](https://hub.docker.com/r/aljazmc/image-spinner)
+[![lint: ShellCheck](https://img.shields.io/badge/lint-ShellCheck-4b5563)](CONTRIBUTING.md)
+[![Conventional Commits: 1.0.0](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
+[![Last commit](https://img.shields.io/github/last-commit/aljazmc/qemu-recipes?logo=github&logoColor=white)](https://github.com/aljazmc/qemu-recipes/commits/main)
 
 Ready-to-boot development VMs as custom Alpine Linux ISOs. Each of the 12
 profiles boots straight into its stack, from Django and Laravel to an X11
