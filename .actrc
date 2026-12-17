@@ -1,2 +1,2 @@
--P ubuntu-26.04=aljazmc/actions-debian:13.8-20261130@sha256:36baeabb09810cd38130966c32c70a68b5c9de875d93a24db38bbf57cd44f650
+-P ubuntu-26.04=aljazmc/actions-debian:13.8-20261214@sha256:99b5c63a4f51478e218d082e4134c1d31f18a51fbdd9ecb9cfda110128970235
 -W .github/workflows/ci.yml
