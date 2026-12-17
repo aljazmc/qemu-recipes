@@ -258,7 +258,7 @@ prepare_db_storage() {
 
 # Starter app, only written into an empty app root.
 populate_webroot() {
-	local tgz=/usr/share/node-dev/postgres.tgz ver=3.4.0 tmp
+	local tgz=/usr/share/node-dev/postgres.tgz ver=4.3.0 tmp
 
 	[ -n "$(ls -A "$WEBROOT" 2>/dev/null)" ] && return 0
 
