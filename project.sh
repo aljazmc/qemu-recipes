@@ -2,7 +2,7 @@
 
 ALPINE_VERSION=3.25
 # ShellCheck, when it isn't on the PATH: the one of this image
-ACTIONS_IMAGE=aljazmc/actions-debian:13.8-20261214@sha256:99b5c63a4f51478e218d082e4134c1d31f18a51fbdd9ecb9cfda110128970235
+ACTIONS_IMAGE=aljazmc/actions-debian:13.8-20261217@sha256:91ad6b7a05bdec457efd910062f76071c778b6ca05c528c89f5e64abe331dc9e
 
 clean() {
 
