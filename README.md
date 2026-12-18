@@ -16,23 +16,23 @@
 [![Conventional Commits: 1.0.0](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
 [![Last commit](https://img.shields.io/github/last-commit/aljazmc/qemu-recipes?logo=github&logoColor=white)](https://github.com/aljazmc/qemu-recipes/commits/main)
 
-Ready-to-boot development VMs as custom Alpine Linux ISOs. Each of the 12
-profiles boots straight into its stack, from Django and Laravel to an X11
-desktop and a monitoring quartet of Prometheus, Zabbix, Icinga and Grafana,
-with nothing to install or configure inside the guest.
+Ready-to-boot development virtual machines, built as custom Alpine Linux ISO
+images. Each of the 12 profiles boots directly into its stack, from Django and
+Laravel to an X11 desktop and a monitoring set of Prometheus, Zabbix, Icinga and
+Grafana, with nothing to install or configure inside the guest.
 
 ## Features
 
-- **Boot and work.** Every ISO starts its stack on boot: web stacks with
+- **Ready on boot.** Every ISO starts its stack on boot: web stacks with
   their database, a desktop over VNC and noVNC, or monitoring.
 - **Edit on the host.** A host directory is shared with the VM over
   virtio-9p, with services running as the uid that owns it, so files stay
   editable on both sides.
 - **Persistent data.** The first blank virtio disk is formatted as ext4 on
   first boot and holds the database from then on.
-- **Monitoring that finds itself.** The `prometheus`, `zabbix`, `icinga` and
-  `grafana` VMs discover the other VMs on a shared network and monitor them on
-  their own.
+- **Self-configuring monitoring.** The `prometheus`, `zabbix`, `icinga` and
+  `grafana` VMs discover the other VMs on a shared network and monitor them
+  automatically.
 - **Tested boots.** `tests/smoke-test.sh` boots every ISO headless and checks
   the login prompt, SSH, the stack's page with its database and the
   ownership of shared files.
@@ -48,18 +48,18 @@ cd qemu-recipes
 ./project.sh start
 ```
 
-This clones `aports` on first run and builds the profile named in the
-`start()` function of `project.sh` into `iso/`; see [Build](#build) for other
-profiles and [Run](#run) to boot it.
+On the first run, this clones `aports` and builds the profile named in the
+`start()` function of `project.sh` into `iso/`. See [Build](#build) for other
+profiles and [Run](#run) to boot the image.
 
 ## Profiles
 
 Ready-to-boot Alpine Linux (3.25 stable, x86_64) ISO images for QEMU development VMs.
-Each image starts its stack on boot with no installation or configuration
+Each image starts its stack on boot, with no installation or configuration
 inside the guest, and shares a host directory with the VM over virtio-9p, so
-you can edit files on the host and see the result in the VM right away.
-The `prometheus`, `zabbix`, `icinga` and `grafana` VMs find the other VMs on a shared
-[monitoring network](#monitoring-network) and monitor them on their own.
+files edited on the host take effect in the VM immediately. The `prometheus`,
+`zabbix`, `icinga` and `grafana` VMs discover the other VMs on a shared
+[monitoring network](#monitoring-network) and monitor them automatically.
 
 | Profile     | What boots                                    | Shared host dir is | Open on the host                          |
 |-------------|-----------------------------------------------|--------------------|-------------------------------------------|
@@ -76,9 +76,9 @@ The `prometheus`, `zabbix`, `icinga` and `grafana` VMs find the other VMs on a s
 | `x11`       | X11 desktop (openbox) over VNC / noVNC        | `/home/alpine`     | <http://localhost:6080/vnc.html?autoconnect=1&resize=remote> or `vncviewer localhost:5900` |
 | `zabbix`    | Zabbix monitoring every VM found, Grafana     | `/srv/zabbix`      | <http://localhost:8080> (Zabbix), <http://localhost:3000> (Grafana) |
 
-Each profile is a pair of scripts in `aports/scripts/`: `mkimg.<profile>.sh`
-lists the packages put on the ISO, and `genapkovl-<profile>.sh` generates the
-boot overlay (config, services) that sets everything up. All profiles share
+Each profile consists of two scripts in `aports/scripts/`: `mkimg.<profile>.sh`
+lists the packages included on the ISO, and `genapkovl-<profile>.sh` generates
+the boot overlay (configuration and services) that sets everything up. All profiles share
 `monitoring-agent.sh` (monitoring network, agents); the monitoring profiles
 also share `monitoring-grafana.sh` (Grafana setup and dashboards).
 
@@ -95,9 +95,9 @@ also share `monitoring-grafana.sh` (Grafana setup and dashboards).
 ./project.sh start
 ```
 
-This clones `aports` on first run and builds the profile named in the
+On the first run, this clones `aports` and builds the profile named in the
 `start()` function of `project.sh` (currently `laravel`) into `iso/`. To build
-another profile, run the same command with a different `--profile`:
+another profile, run the underlying command with a different `--profile`:
 
 ```sh
 docker compose run --rm spinner "sh aports/scripts/mkimage.sh --tag v3.25 --outdir iso --arch x86_64 \
@@ -115,23 +115,24 @@ tests/smoke-test.sh              # every ISO in iso/
 tests/smoke-test.sh lamp node    # only these profiles
 ```
 
-Boots each ISO headless in QEMU with an empty shared directory and a blank
-database disk, then checks that the VM reaches a login prompt, sshd and
-node_exporter answer, the stack serves its page with a working database (the
-noVNC page and the VNC server for `x11`), and the files created in the shared
-directory belong to you. The monitoring profiles get companion VMs on a
-monitoring network of the test's own and must monitor them: a `node` VM for
+The smoke test boots each ISO headless in QEMU with an empty shared directory
+and a blank database disk, then checks that the VM reaches a login prompt, that
+sshd and node_exporter respond, that the stack serves its page with a working
+database (the noVNC page and the VNC server for `x11`), and that files created
+in the shared directory belong to you. The monitoring profiles are given companion VMs on a
+dedicated monitoring network and must monitor them: a `node` VM for
 `prometheus`, `zabbix` and `icinga` (scraped, agent available in Zabbix,
 checks OK in Icinga), and a `prometheus` and a `zabbix` VM for `grafana`
-(working data sources), so build those ISOs too. It needs `curl` and takes a few minutes per profile. The exit status is
-non-zero if any profile fails, and the work directory (serial log, shared
-directory, fetched pages) is kept for inspection.
+(working data sources), so build those ISOs as well. The test requires `curl`
+and takes a few minutes per profile. The exit status is non-zero if any profile
+fails, in which case the work directory (serial log, shared directory, fetched
+pages) is kept for inspection.
 
 The test uses host ports 18080–18084 and the multicast group
 `230.0.0.1:19080`; set `SMOKE_PORT_BASE` (and `SMOKE_MCAST`) to move them.
 `SMOKE_TIMEOUT` (seconds per check, default 300) and `SMOKE_KEEP=yes` (keep
-the work directory) are also available. A `laravel` image tested offline
-passes with its starter page.
+the work directory) are also available. A `laravel` image tested offline passes
+with its starter page.
 
 ## Tests without QEMU
 
@@ -142,26 +143,26 @@ OVERLAY_SH=bash .github/coverage.sh aports/scripts project.sh   # under kcov
 .github/test_per_fix.sh                         # every fix since 4 December 2026 has a test
 ```
 
-The smoke test needs the ISOs and QEMU; these need neither, so CI runs them
-on every push and pull request. Each is a script of its own,
+The smoke test requires the ISOs and QEMU; these tests require neither, so CI
+runs them on every push and pull request. Each test is a separate script,
 `tests/unit/**/test_*.sh`:
 
 - `overlay/`: every profile's boot overlay, built by its
-  `genapkovl-<profile>.sh` on any Linux, offline, with `chown` and `wget`
-  stood in for (`tests/helpers/overlay.sh`): named after its hostname, every
+  `genapkovl-<profile>.sh` on any Linux system, offline, with `chown` and
+  `wget` stubbed (`tests/helpers/overlay.sh`): named after its hostname, every
   service it ships enabled and valid shell, sshd and the monitoring agents
   started, the build settings in `/etc/conf.d`, Joomla's password rule,
   the Grafana Zabbix plugin bundled only with the right SHA-256, and Icinga's
   node_exporter check.
 - `profiles/`: every profile has its generator and its `mkimg` profile.
-- `smoke/`: the smoke test's answers to an unknown profile, no ISOs and no
-  QEMU, with QEMU stood in for.
+- `smoke/`: the smoke test's handling of an unknown profile, missing ISOs and
+  missing QEMU, with QEMU stubbed.
 - `project/`: the usage of `project.sh`, and what `clean` keeps.
 - `github/`: the check of a test per fix.
 
 The generators run in `sh`, which is dash on Debian and close to Alpine's
-ash; `OVERLAY_SH=bash` runs them in bash, which kcov can follow, for the
-coverage that CI writes into its job summary.
+ash; `OVERLAY_SH=bash` runs them in bash instead, which kcov can trace, for the
+coverage report that CI writes to its job summary.
 
 ## Lint
 
@@ -170,10 +171,10 @@ coverage that CI writes into its job summary.
 ```
 
 Runs [ShellCheck](https://www.shellcheck.net) on the project's own scripts, with
-the settings in `.shellcheckrc`: the one on the `PATH`, or else the one of the
-`aljazmc/actions-debian` container. CI runs the same command on every push to
-`main` and every pull request, on `ubuntu-26.04`; `gh act` runs it on localhost
-in `aljazmc/actions-debian` (see `.actrc`).
+the settings in `.shellcheckrc`, using the ShellCheck on the `PATH` or otherwise
+the one in the `aljazmc/actions-debian` container. CI runs the same command on
+every push to `main` and every pull request, on `ubuntu-26.04`; `gh act` runs it
+locally in `aljazmc/actions-debian`, pinned by tag and digest in `.actrc`.
 
 ## Run
 
@@ -182,12 +183,13 @@ All examples forward guest ports to `127.0.0.1` on the host only, and SSH to
 port 2222. Keep the shared directories **outside** this repository (see
 [Clean](#clean)).
 
-- The database disk is optional: if you skip the `qemu-img create` line,
-  also drop the matching `-drive` line.
-- `-enable-kvm` needs read/write access to `/dev/kvm` (usually membership in
-  the `kvm` group). Without it, drop the flag; the VM then runs much slower.
+- The database disk is optional: if you omit the `qemu-img create` line,
+  also remove the matching `-drive` line.
+- `-enable-kvm` requires read/write access to `/dev/kvm` (usually through
+  membership in the `kvm` group). Without it, remove the flag; the VM then runs
+  much more slowly.
 - If the VM window shows `Nothing to boot`, the firmware found nothing
-  bootable and fell back to network boot. That usually means the ISO wasn't
+  bootable and fell back to network boot. This usually means the ISO was not
   attached as a CD: check that the `-cdrom` path points to the built ISO.
 
 ### django
@@ -503,26 +505,27 @@ qemu-system-x86_64 -enable-kvm -m 3072 -smp 2 -cdrom iso/alpine-v3.25-zabbix-x86
 
 ## Monitoring network
 
-Every VM can join a virtual LAN that all VMs on this host share: the
+Every VM can join a virtual LAN shared by all VMs on the host, through the
 `-nic socket,...,mcast=230.0.0.1:1234,localaddr=127.0.0.1` line in the
-examples above. It needs no root and stays on the host (loopback). Without
-that line a VM works as before, it just can't be monitored by the others.
+examples above. It requires no root privileges and stays on the host
+(loopback). Without that line, a VM works as before but cannot be monitored by
+the others.
 
-- In the guest that second NIC is `eth1`. It gets a random MAC (QEMU gives
-  every VM the same default one) and an IPv4 link-local address
+- In the guest, the second NIC is `eth1`. It receives a random MAC address
+  (QEMU assigns every VM the same default one) and an IPv4 link-local address
   (169.254.x.x), so no DHCP server is needed.
 - Every VM announces itself there over mDNS (avahi) as a
   `_qemu-recipes._tcp` service, with its profile and the ports of its
   agents. Two VMs with the same name get unique ones (`node`, `node-2`).
 - Every VM runs node_exporter (port 9100) for Prometheus and Icinga, and zabbix_agent2
   (port 10050, passive checks from the monitoring network) for Zabbix.
-- The `prometheus`, `zabbix`, `icinga` and `grafana` VMs browse these announcements
-  and set themselves up: start them in any order, and start or stop other
-  VMs whenever you like.
+- The `prometheus`, `zabbix`, `icinga` and `grafana` VMs browse these
+  announcements and configure themselves: they can be started in any order,
+  and other VMs can be started or stopped at any time.
 - `qemu-recipes-peers` in a monitoring VM lists what it sees.
 - To use a real LAN instead, bridge the second NIC to it (for example with
-  `-nic bridge,br=br0,model=virtio-net-pci`): VMs on other hosts then show up
-  too. Link-local addresses and mDNS don't cross routers.
+  `-nic bridge,br=br0,model=virtio-net-pci`): VMs on other hosts then appear
+  as well. Link-local addresses and mDNS do not cross routers.
 - Use another group or port (`mcast=230.0.0.1:1235`) for a separate set of
   VMs.
 
@@ -532,16 +535,16 @@ that line a VM works as before, it just can't be monitored by the others.
   Django's runserver, the X session) runs with the uid/gid that owns the shared directory on the host,
   so files created on either side stay editable on both. This relies on
   `security_model=none` in `-virtfs`.
-- **Without `-virtfs`** the shared directory lives in the VM's RAM instead.
+- **Without `-virtfs`**, the shared directory resides in the VM's RAM instead.
 - **Database disk.** On first boot the first blank virtio disk is formatted
   (ext4, labelled `djangodb`, `drupaldb`, `grafanadb`, `icingadata`,
   `joomladb`, `lampdb`, `laraveldb`, `nodedb`, `promdb`, `wpdb` or `zabbixdb`) and used for the
   database (for the monitoring profiles: the collected data and Grafana)
-  from then on. Without it the database lives in RAM. Either way, anything
-  kept in RAM is lost on poweroff.
+  from then on. Without it, the database resides in RAM. In either case,
+  anything kept in RAM is lost on power-off.
 - **PostgreSQL upgrades.** The `django` and `node` images moved from
   PostgreSQL 18 to 19 with Alpine 3.25. A database disk from an older image
-  still holds its data in `18/data`, but the new image doesn't read it and
+  still holds its data in `18/data`, but the new image does not read it and
   starts with an empty database: dump it with `pg_dump` in the old image
   first, then restore it in the new one. `zabbix` stays on PostgreSQL 18, the
   newest that Zabbix 8.0 supports.
@@ -618,7 +621,7 @@ They end up in `/etc/conf.d/<profile>` in the guest.
 |             | `GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD` | `admin` |
 |             | `GRAFANA_ZABBIX_PLUGIN_VERSION` | `latest`       |
 
-The defaults are weak development credentials. Don't expose these VMs beyond
+The defaults are weak development credentials. Do not expose these VMs beyond
 your own machine.
 
 ## Clean
@@ -628,12 +631,12 @@ your own machine.
 ```
 
 Removes the cloned `aports` tree (keeping the profile scripts), `iso/`,
-`coverage/` and build leftovers, in this repository wherever it is run from.
-It deletes the contents of every top-level directory of this repository
-except `tests/`, so don't keep a shared directory inside it.
+`coverage/` and build leftovers from this repository, regardless of the
+directory it is run from. It deletes the contents of every top-level directory
+of this repository except `tests/`, so do not keep a shared directory inside it.
 
 ## License
 
-The recipes are licensed under the [MIT License](LICENSE). The ISOs are built
-from Alpine Linux packages and Alpine's `aports` scripts, which keep their own
-licenses.
+The recipes are released under the [MIT License](LICENSE). The ISOs are built
+from Alpine Linux packages and Alpine's `aports` scripts, which retain their
+own licenses.
