@@ -1,6 +1,6 @@
 services:
     spinner:
-        image: aljazmc/image-spinner
+        image: aljazmc/image-spinner:3.25.1-20261217@sha256:ca99effe48dd6c7c1c61a2c646043a93609e11276694d9feba1abe72969dd972
         working_dir: /home/aljazmc
         volumes:
             - .:/home/aljazmc
