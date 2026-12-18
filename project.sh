@@ -6,6 +6,10 @@ ACTIONS_IMAGE=aljazmc/actions-debian:13.8-20261217@sha256:91ad6b7a05bdec457efd91
 
 clean() {
 
+## always in the project, wherever the script is run from: it removes the
+## files of its folder
+cd "$(dirname "$0")" || exit 1
+
 find . -mindepth 2 -maxdepth 2 \
     | sed "
         /aports\/scripts/d;
@@ -46,7 +50,7 @@ find aports/scripts -mindepth 1 -maxdepth 1 \
     " \
     | xargs -I {} rm -rf {}
 
-rm -rf .abuild alpine.qcow2 .ash_history iso
+rm -rf .abuild alpine.qcow2 .ash_history iso coverage
 
 }
 

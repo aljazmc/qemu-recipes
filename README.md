@@ -627,9 +627,10 @@ your own machine.
 ./project.sh clean
 ```
 
-Removes the cloned `aports` tree (keeping the profile scripts), `iso/` and
-build leftovers. It deletes the contents of every top-level directory of this
-repository except `tests/`, so don't keep a shared directory inside it.
+Removes the cloned `aports` tree (keeping the profile scripts), `iso/`,
+`coverage/` and build leftovers, in this repository wherever it is run from.
+It deletes the contents of every top-level directory of this repository
+except `tests/`, so don't keep a shared directory inside it.
 
 ## License
 
